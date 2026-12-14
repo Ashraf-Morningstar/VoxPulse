@@ -1,0 +1,22 @@
+{
+  "name": "VoxPulse — Ultra-Fast Cross-Platform Voice Typing",
+  "short_name": "VoxPulse",
+  "description": "Fast, resilient continuous voice-to-text and dictation workspace for Windows, macOS, Linux, and Android.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxPulse Mobile</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #090d16; color: #f1f5f9; padding: 16px; }
+    .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: 20px; color: #8b5cf6; }
+    .orb { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid #334155; background: linear-gradient(135deg, #2563eb, #8b5cf6); color: #fff; font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+    .orb.live { background: linear-gradient(135deg, #f43f5e, #8b5cf6); }
+    textarea { width: 100%; min-height: 260px; box-sizing: border-box; border-radius: 12px; border: 1px solid #26324d; background: #111827; color: #f1f5f9; padding: 12px; font-size: 15px; line-height: 1.6; margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; }
+    .btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #26324d; background: #1b2438; color: #f1f5f9; font-weight: 600; }
+    .status { font-size: 12px; color: #06b6d4; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h1>VoxPulse Android</h1>
+    <span id="wc" style="font-size:12px;color:#94a3b8;">0 words</span>
+  </div>
+  <button id="orb" class="orb" type="button">Start Continuous Voice Typing</button>
+  <div id="status" class="status">Ready · Zero-drop fast speech engine</div>
+  <textarea id="txt" placeholder="Tap above and speak fast or continuously..."></textarea>
+  <div class="row">
+    <button class="btn" onclick="copyText()">Copy</button>
+    <button class="btn" onclick="clearText()">Clear</button>
+  </div>
+  <script>
+    const txt = document.getElementById("txt");
+    const orb = document.getElementById("orb");
+    const statusEl = document.getElementById("status");
+    const wc = document.getElementById("wc");
+    txt.value = localStorage.getItem("voxpulse_android_note") || "";
+    let active = false, committed = txt.value.trim(), interim = "", rec = null;
+
+    function updateWC() {
+      const w = txt.value.trim() ? txt.value.trim().split(/\s+/).length : 0;
+      wc.textContent = w + " words";
+      localStorage.setItem("voxpulse_android_note", txt.value);
+    }
+    updateWC();
+    txt.addEventListener("input", () => { committed = txt.value; updateWC(); });
+
+    function startEngine() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { statusEl.textContent = "SpeechRecognition unsupported on this WebView"; return; }
+      rec = new SR();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = (e) => {
+        let f = "", im = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          if (e.results[i].isFinal) f += e.results[i][0].transcript + " ";
+          else im += e.results[i][0].transcript;
+        }
+        if (f.trim()) { committed = (committed + " " + f.trim()).trim(); interim = ""; }
+        else { interim = im.trim(); }
+        txt.value = committed + (interim ? " " + interim : "");
+        updateWC();
+      };
+      rec.onend = () => {
+        if (interim) { committed = (committed + " " + interim).trim(); interim = ""; txt.value = committed; updateWC(); }
+        if (active) setTimeout(startEngine, 120);
+      };
+      try { rec.start(); } catch (_e) { setTimeout(() => { if (active) startEngine(); }, 250); }
+    }
+
+    orb.addEventListener("click", () => {
+      active = !active;
+      if (active) {
+        committed = txt.value.trim();
+        orb.classList.add("live");
+        orb.textContent = "Listening Continuously (Tap to Stop)";
+        statusEl.textContent = "LIVE · Auto-recovery enabled";
+        startEngine();
+      } else {
+        orb.classList.remove("live");
+        orb.textContent = "Start Continuous Voice Typing";
+        statusEl.textContent = "Paused";
+        if (rec) try { rec.stop(); } catch (_e) {}
+      }
+    });
+
+    function copyText() { navigator.clipboard?.writeText(txt.value); statusEl.textContent = "Copied!"; }
+    function clearText() { txt.value = ""; committed = ""; interim = ""; updateWC(); }
+  </script>
+</body>
+</html>

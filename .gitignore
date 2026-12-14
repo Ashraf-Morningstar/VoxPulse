@@ -1,0 +1,7 @@
+releases/
+data/
+.gradle/
+build/
+*.exe
+*.log
+.env

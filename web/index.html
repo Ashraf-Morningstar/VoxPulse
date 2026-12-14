@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxPulse — Fast Cross-Platform Voice Typing &amp; Continuous Dictation</title>
+  <meta name="description" content="VoxPulse is an ultra-fast, lightweight Go-powered voice typing and continuous speech-to-text studio for Windows, macOS, Linux, and Android with zero-drop buffering, live waveform, auto-punctuation, and custom replacements." />
+  <meta name="keywords" content="VoxPulse, voice typing, speech to text, continuous dictation, Go speech app, Android voice typing, cross-platform dictation" />
+  <meta property="og:title" content="VoxPulse — Ultra-Fast Continuous Voice Typing Studio" />
+  <meta property="og:description" content="Never lose words when speaking fast. Cross-platform Go binary + Android APK + PWA." />
+  <meta property="og:image" content="/logo.png" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <img id="brand-logo" src="/logo.png" alt="VoxPulse Logo" class="brand-logo" onerror="this.src='/logo.svg'" />
+        <div class="brand-meta">
+          <h1>VoxPulse</h1>
+          <span class="sub">Zero-Drop Voice Studio</span>
+        </div>
+        <button id="btn-theme" class="icon-btn" type="button" title="Toggle Theme">◐</button>
+      </div>
+
+      <button id="mic-orb" class="mic-orb" type="button">
+        <img src="/logo.png" alt="Mic Pulse" class="orb-img" onerror="this.src='/logo.svg'" />
+        <span id="mic-orb-label">Start Continuous Dictation</span>
+      </button>
+
+      <canvas id="waveform" class="waveform" width="260" height="54"></canvas>
+      <div id="status-pill" class="status-pill">Ready · Click orb or press Spacebar</div>
+
+      <div class="metrics-row">
+        <div class="metric"><strong id="stat-words">0</strong><span>Words</span></div>
+        <div class="metric"><strong id="stat-wpm">0</strong><span>WPM</span></div>
+        <div class="metric"><strong id="stat-restarts">0</strong><span>Auto-Recoveries</span></div>
+      </div>
+
+      <div class="sidebar-section">
+        <label class="field-label">Speech Language
+          <select id="lang-select" class="input">
+            <option value="en-US">English (US)</option>
+            <option value="en-GB">English (UK)</option>
+            <option value="en-IN">English (India)</option>
+            <option value="hi-IN">Hindi (हिन्दी)</option>
+            <option value="es-ES">Spanish</option>
+            <option value="fr-FR">French</option>
+            <option value="de-DE">German</option>
+            <option value="ar-SA">Arabic</option>
+            <option value="ja-JP">Japanese</option>
+          </select>
+        </label>
+        <label class="toggle-row">
+          <input id="chk-punct" type="checkbox" checked />
+          <span>Smart Auto-Punctuation &amp; Commands</span>
+        </label>
+      </div>
+
+      <div class="sidebar-section history-box">
+        <div class="section-head">
+          <span>Saved Sessions</span>
+          <button id="btn-new" class="mini-btn" type="button">+ New</button>
+        </div>
+        <div id="notes-list" class="notes-list"></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="toolbar">
+        <input id="note-title" class="title-input" type="text" placeholder="Session Title..." value="Live Dictation Session" />
+        <div class="toolbar-actions">
+          <button id="btn-copy" class="btn btn-secondary" type="button">Copy Text</button>
+          <button id="btn-export-txt" class="btn btn-secondary" type="button">Export .txt</button>
+          <button id="btn-export-md" class="btn btn-secondary" type="button">Export .md</button>
+          <button id="btn-save" class="btn btn-primary" type="button">Save Session</button>
+          <button id="btn-clear" class="btn btn-danger" type="button">Clear</button>
+        </div>
+      </header>
+
+      <div id="interim-banner" class="interim-banner hidden">
+        <span class="dot"></span>
+        <span id="interim-text">Listening...</span>
+      </div>
+
+      <textarea id="transcript" class="transcript" placeholder="Click the VoxPulse logo orb to start continuous fast-speech dictation, or type directly...&#10;&#10;Voice commands supported: 'new line', 'new paragraph', 'period', 'comma', 'question mark', 'exclamation mark'."></textarea>
+
+      <section class="replacements-panel">
+        <div class="section-head">
+          <h3>Auto-Correction Dictionary (Fixes Misheard Terms Automatically)</h3>
+          <button id="btn-add-rule" class="mini-btn" type="button">+ Add Rule</button>
+        </div>
+        <div id="rules-grid" class="rules-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
